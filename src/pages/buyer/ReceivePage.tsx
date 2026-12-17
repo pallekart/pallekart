@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { LocateFixed, Store, Truck } from 'lucide-react'
+import { Check, LocateFixed, Store, Truck } from 'lucide-react'
 import { VILLAGE_BY_ID, unitLabel, villageLabel } from '../../lib/data'
 import { useApp, useL } from '../../lib/store'
 import { AppFrame } from '../../components/AppFrame'
@@ -78,9 +78,9 @@ export default function ReceivePage() {
 
       <div className="flex-1 space-y-3 px-4 py-4 pb-40">
         <div className="card flex items-center gap-3 p-3">
-          <img src={listing.photos[0]} alt="" className="h-14 w-14 rounded-xl object-cover" />
+          <img src={listing.photos[0]} alt="" className="h-16 w-16 rounded-2xl object-cover ring-1 ring-black/5" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">{state.lang === 'te' ? crop.nameTe : crop.nameEn}</p>
+            <p className="text-[15px] font-extrabold tracking-[-0.015em]">{state.lang === 'te' ? crop.nameTe : crop.nameEn}</p>
             <p className="text-xs text-stone-500">
               {money(unitPrice)} / {unitLabel(listing.unit, state.lang)}
               {listing.unitSpecKg ? ` · ≈${listing.unitSpecKg} ${state.lang === 'te' ? 'కి.లో' : 'kg'}` : ''}
@@ -122,7 +122,7 @@ export default function ReceivePage() {
         />
 
         <div className="card flex items-start gap-3 p-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-leaf-50 text-leaf-800">
+          <span className="icon-tile h-10 w-10">
             <LocateFixed size={17} />
           </span>
           <div className="min-w-0 flex-1">
@@ -215,7 +215,7 @@ export default function ReceivePage() {
         {error && <Note tone="red">{error}</Note>}
       </div>
 
-      <div className="sticky bottom-[64px] z-20 border-t border-stone-200 bg-cream/95 p-3 backdrop-blur">
+      <div className="sticky-above-nav sticky z-20 border-t border-stone-200/70 bg-cream/85 p-3 shadow-[0_-12px_30px_-24px_rgba(16,40,24,0.35)] backdrop-blur-xl">
         <Btn onClick={send} disabled={sending || askBad || ask <= 0 || (listing.negotiable && ask > unitPrice)}>
           {L('Send request', 'రిక్వెస్ట్ పంపండి')} · {money(subtotal + deliveryFee)}
         </Btn>
@@ -250,21 +250,23 @@ function ModeCard({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'flex w-full items-start gap-3 rounded-2xl border bg-white p-4 text-left transition',
-        active && !disabled ? 'border-leaf-700 ring-2 ring-leaf-100' : 'border-stone-200',
-        disabled && 'opacity-60',
+        'flex w-full items-start gap-3 rounded-3xl border bg-white p-4 text-left shadow-card transition',
+        active && !disabled ? 'border-leaf-500 ring-2 ring-leaf-100' : 'border-stone-200/80 hover:border-leaf-300',
+        disabled && 'opacity-55 shadow-none',
       )}
     >
-      <span className={cx('grid h-9 w-9 shrink-0 place-items-center rounded-xl', active && !disabled ? 'bg-leaf-700 text-white' : 'bg-leaf-50 text-leaf-800')}>
+      <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition', active && !disabled ? 'bg-gradient-to-br from-leaf-600 to-leaf-800 text-white shadow-btn' : 'bg-leaf-50 text-leaf-800 ring-1 ring-inset ring-leaf-100')}>
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-stone-900">{title}</p>
+        <p className="text-[13.5px] font-bold tracking-[-0.01em] text-stone-900">{title}</p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-stone-500">{text}</p>
       </div>
       <div className="text-right">
-        <p className="text-xs font-semibold text-stone-800">{price}</p>
-        <span className={cx('mt-1 inline-block h-4 w-4 rounded-full border-2', active && !disabled ? 'border-leaf-700 bg-leaf-700' : 'border-stone-300')} />
+        <p className="text-xs font-extrabold text-stone-800">{price}</p>
+        <span className={cx('mt-1.5 inline-grid h-5 w-5 place-items-center rounded-full border-2 transition', active && !disabled ? 'border-leaf-700 bg-leaf-700 text-white' : 'border-stone-300')}>
+          {active && !disabled && <Check size={12} strokeWidth={3} />}
+        </span>
       </div>
     </button>
   )

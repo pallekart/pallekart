@@ -55,14 +55,14 @@ export default function TrackPage() {
   const stepIndex =
     order.status === 'COMPLETED' ? 4 : order.status === 'HANDOVER_PENDING' ? 3 : order.status === 'CONFIRMED' || order.status === 'DISPUTED' ? 2 : 1
 
-  function complete() {
+  async function complete() {
     const q = Number(actual)
     if (!q || q <= 0) {
       setError(L('Enter the quantity you received.', 'మీరు అందుకున్న పరిమాణం రాయండి.'))
       return
     }
-    completeOrder(order!.id, q, pay)
     setError('')
+    await completeOrder(order!.id, q, pay)
   }
 
   return (
@@ -277,7 +277,7 @@ export default function TrackPage() {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                 />
-                <Btn variant="soft" className="mt-2" onClick={() => addReview(order.id, stars, comment)}>
+                <Btn variant="soft" className="mt-2" onClick={() => { void addReview(order.id, stars, comment) }}>
                   {L('Send rating', 'రేటింగ్ పంపండి')}
                 </Btn>
               </div>
@@ -359,7 +359,7 @@ export default function TrackPage() {
           <Btn
             onClick={() => {
               const chosen = REASONS.find((r) => r.key === reasonKey) ?? REASONS[0]
-              disputeOrder(order.id, L(chosen.en, chosen.te), detail)
+              void disputeOrder(order.id, L(chosen.en, chosen.te), detail)
               setReport(false)
             }}
           >

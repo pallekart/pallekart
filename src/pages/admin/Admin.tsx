@@ -4,12 +4,12 @@ import { UNIT_LABEL, VILLAGE_BY_ID, unitLabel, villageName } from '../../lib/dat
 import { useApp, useL } from '../../lib/store'
 import { AppFrame } from '../../components/AppFrame'
 import { Btn, Empty, Field, Note, ScreenHeader, StatusPill, cx } from '../../components/ui'
-import { money, shortDate } from '../../lib/format'
+import { dateTime, money, shortDate } from '../../lib/format'
 import { fileToDataUrl } from '../../lib/image'
 import { priceBand } from '../../lib/listing'
 import type { Unit } from '../../lib/types'
 
-type Tab = 'phones' | 'sellers' | 'orders' | 'catalog'
+type Tab = 'phones' | 'sellers' | 'orders' | 'alerts' | 'catalog'
 
 const UNITS = Object.keys(UNIT_LABEL) as Unit[]
 
@@ -35,6 +35,7 @@ export default function Admin() {
   const pendingPhones = state.users.filter((u) => !u.phoneVerified && u.roles.includes('BUYER'))
   const pendingSellers = state.users.filter((u) => u.sellerStatus === 'PENDING')
   const orders = state.orders
+  const alerts = state.notifications
 
   const [catForm, setCatForm] = useState(false)
   const [editCatId, setEditCatId] = useState<string | null>(null)
@@ -276,6 +277,7 @@ export default function Admin() {
             ['phones', L('Phones', 'ఫోన్లు')],
             ['sellers', L('Sellers', 'విక్రేతలు')],
             ['orders', L('Orders', 'ఆర్డర్లు')],
+            ['alerts', L('Alerts', 'అలర్ట్స్')],
             ['catalog', L('Catalog', 'కేటలాగ్')],
           ] as const).map(([key, label]) => (
             <button key={key} onClick={() => { setTab(key); setError('') }} className={cx('flex-1 whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold', tab === key ? 'bg-white text-leaf-800 shadow-sm' : 'text-stone-500')}>
@@ -518,6 +520,42 @@ export default function Admin() {
                   </div>
                 )
               })}
+            </>
+          )}
+
+          {tab === 'alerts' && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                <Stat value={alerts.length} label={L('Sent', 'పంపినవి')} />
+                <Stat value={alerts.filter((n) => n.read).length} label={L('Read', 'చదివినవి')} />
+                <Stat value={alerts.filter((n) => !n.read).length} label={L('Unread', 'చదవనివి')} />
+              </div>
+              <Note>
+                {L(
+                  'Latest 200 alerts. "Clicked" means the user opened the alert.',
+                  'చివరి 200 అలర్ట్‌లు. "Clicked" అంటే యూజర్ అలర్ట్ తెరిచారు.',
+                )}
+              </Note>
+              {alerts.map((n) => {
+                const target = state.users.find((u) => u.id === n.userId)
+                return (
+                  <div key={n.id} className="card p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{L(n.titleEn, n.titleTe || n.titleEn)}</p>
+                        <p className="text-[11px] text-stone-500">
+                          {target?.name ?? n.userId} · {dateTime(n.at, state.lang)}
+                        </p>
+                        <p className="mt-0.5 text-xs text-stone-600">{L(n.bodyEn, n.bodyTe || n.bodyEn)}</p>
+                      </div>
+                      <span className={cx('shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold', n.read ? 'bg-leaf-50 text-leaf-800' : 'bg-amber-50 text-amber-800')}>
+                        {n.read ? (n.clicked ? L('Clicked', 'తెరిచారు') : L('Read', 'చదివారు')) : L('Unread', 'చదవలేదు')}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+              {alerts.length === 0 && <Empty emoji="🔔" title={L('No alerts yet', 'అలర్ట్స్ లేవు')} />}
             </>
           )}
         </div>

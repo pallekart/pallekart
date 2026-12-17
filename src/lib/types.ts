@@ -208,6 +208,8 @@ export type AppNotification = {
   bodyEn: string
   bodyTe: string
   link: string
+  kind: 'GENERAL' | 'ORDER' | 'DAILY'
   at: string
   read: boolean
+  clicked: boolean
 }

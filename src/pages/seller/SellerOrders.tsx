@@ -18,7 +18,7 @@ export default function SellerOrders() {
           const crop = findCrop(o.cropId)
           const buyer = state.users.find((u) => u.id === o.buyerId)
           return (
-            <Link key={o.id} to={`/s/order/${o.id}`} className="card block p-3">
+            <Link key={o.id} to={`/s/order/${o.id}`} className="card block p-3.5 transition hover:border-leaf-300 hover:shadow-lift">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">{state.lang === 'te' ? crop?.nameTe : crop?.nameEn}</p>

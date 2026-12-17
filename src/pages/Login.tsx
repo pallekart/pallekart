@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Leaf, LockKeyhole, Phone } from 'lucide-react'
+import { Eye, EyeOff, Leaf, LockKeyhole, Phone, ShieldCheck, ShoppingBasket, Store } from 'lucide-react'
 import { useApp, useL } from '../lib/store'
 import { homeFor } from '../lib/home'
 import { Btn, Field, Note, ScreenHeader } from '../components/ui'
 
 export default function Login() {
-  const { login, state } = useApp()
+  const { login } = useApp()
   const L = useL()
   const nav = useNavigate()
   const [phone, setPhone] = useState('')
@@ -15,12 +15,12 @@ export default function Login() {
   const [error, setError] = useState('')
   const [forgot, setForgot] = useState(false)
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
+    setError('')
     try {
-      const found = state.users.find((u) => u.phone === phone.replace(/\D/g, ''))
-      login(phone, password)
-      nav(homeFor(found?.activeRole ?? 'BUYER'), { replace: true })
+      const found = await login(phone, password)
+      nav(homeFor(found.activeRole), { replace: true })
     } catch (err) {
       setError((err as Error).message)
     }
@@ -37,16 +37,16 @@ export default function Login() {
       <ScreenHeader title={L('Log in', 'లాగిన్')} back="/" />
       <div className="flex-1 px-5 py-6">
         <div className="mb-6 flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-leaf-700 text-white">
-            <Leaf size={24} />
+          <div className="grid h-14 w-14 place-items-center rounded-[20px] bg-gradient-to-br from-leaf-500 via-leaf-700 to-leaf-900 text-white shadow-[0_16px_30px_-14px_rgba(25,102,60,0.75)] ring-1 ring-inset ring-white/20">
+            <Leaf size={26} strokeWidth={2.2} />
           </div>
           <div>
-            <h2 className="text-xl font-bold">{L('Welcome back', 'మళ్లీ స్వాగతం')}</h2>
-            <p className="text-sm text-stone-500">{L('Log in with your phone number', 'ఫోన్ నంబర్‌తో లాగిన్ అవ్వండి')}</p>
+            <h2 className="text-[24px] font-extrabold tracking-[-0.03em]">{L('Welcome back', 'మళ్లీ స్వాగతం')}</h2>
+            <p className="text-[12.5px] font-medium text-stone-500">{L('Log in with your phone number', 'ఫోన్ నంబర్‌తో లాగిన్ అవ్వండి')}</p>
           </div>
         </div>
 
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="card space-y-4 p-4">
           <Field label={L('Phone number', 'ఫోన్ నంబర్')}>
             <div className="relative">
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-stone-400">+91</span>
@@ -111,22 +111,27 @@ export default function Login() {
           </div>
         )}
 
-        <div className="mt-8 rounded-2xl border border-stone-200 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+        <div className="card mt-6 p-4">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-stone-400">
             {L('Try a demo login', 'డెమో లాగిన్ ప్రయత్నించండి')}
           </p>
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
-            <button className="chip justify-center" onClick={() => demo('9000000055')}>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <button className="flex flex-col items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-stone-50/70 px-2 py-2.5 text-[11px] font-bold text-stone-700 transition hover:border-leaf-300 hover:bg-leaf-50 active:scale-95" onClick={() => demo('9000000055')}>
+              <span className="icon-tile h-8 w-8 rounded-xl"><ShoppingBasket size={15} /></span>
               {L('Buyer', 'కొనుగోలుదారు')}
             </button>
-            <button className="chip justify-center" onClick={() => demo('9800000021')}>
+            <button className="flex flex-col items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-stone-50/70 px-2 py-2.5 text-[11px] font-bold text-stone-700 transition hover:border-leaf-300 hover:bg-leaf-50 active:scale-95" onClick={() => demo('9800000021')}>
+              <span className="icon-tile h-8 w-8 rounded-xl"><Store size={15} /></span>
               {L('Seller', 'విక్రేత')}
             </button>
-            <button className="chip justify-center" onClick={() => demo('9000000000')}>
+            <button className="flex flex-col items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-stone-50/70 px-2 py-2.5 text-[11px] font-bold text-stone-700 transition hover:border-leaf-300 hover:bg-leaf-50 active:scale-95" onClick={() => demo('9000000000')}>
+              <span className="icon-tile h-8 w-8 rounded-xl"><ShieldCheck size={15} /></span>
               {L('Admin', 'అడ్మిన్')}
             </button>
           </div>
-          <p className="mt-2 text-[11px] text-stone-400">{L('Password for all demos: demo1234', 'అన్ని డెమోల పాస్‌వర్డ్: demo1234')}</p>
+          <p className="mt-2.5 flex items-center gap-1.5 text-[10.5px] text-stone-400">
+            <LockKeyhole size={11} /> {L('Password for all demos: demo1234', 'అన్ని డెమోల పాస్‌వర్డ్: demo1234')}
+          </p>
         </div>
       </div>
     </div>

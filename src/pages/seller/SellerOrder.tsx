@@ -33,8 +33,8 @@ export default function SellerOrder() {
   const km = listing ? distanceKm(listing.villageId, order.villageId) : 0
   const phoneOpen = Boolean(order.phoneUnlockedAt)
 
-  function submitConfirm() {
-    const good = confirmOrderBySeller(order!.id, code)
+  async function submitConfirm() {
+    const good = await confirmOrderBySeller(order!.id, code)
     if (!good) {
       setError(L('Wrong code. Ask the buyer to read the 6-digit code again.', 'కోడ్ తప్పు. కొనుగోలుదారుని 6 అంకెల కోడ్ మళ్లీ అడగండి.'))
       return
@@ -42,8 +42,8 @@ export default function SellerOrder() {
     setError('')
   }
 
-  function submitDelivery() {
-    const good = verifyDelivery(order!.id, deliveryCode)
+  async function submitDelivery() {
+    const good = await verifyDelivery(order!.id, deliveryCode)
     if (!good) {
       setDeliveryError(L('Wrong delivery code. Ask the buyer after you hand over the goods.', 'డెలివరీ కోడ్ తప్పు. సరుకు ఇచ్చిన తర్వాత కొనుగోలుదారుని అడగండి.'))
       return

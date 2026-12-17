@@ -26,7 +26,16 @@ import SellerOrders from './pages/seller/SellerOrders'
 import Admin from './pages/admin/Admin'
 
 function Guard({ children, roles }: { children: ReactNode; roles?: Role[] }) {
-  const { user } = useApp()
+  const { user, ready } = useApp()
+  if (!ready)
+    return (
+      <div className="grid min-h-screen place-items-center bg-cream">
+        <div className="flex flex-col items-center gap-3">
+          <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-leaf-200 border-t-leaf-700" />
+          <span className="text-[12px] font-semibold text-stone-500">Loading…</span>
+        </div>
+      </div>
+    )
   if (!user) return <Navigate to="/" replace />
   if (roles && !roles.includes(user.activeRole)) return <Navigate to={homeFor(user.activeRole)} replace />
   return <>{children}</>

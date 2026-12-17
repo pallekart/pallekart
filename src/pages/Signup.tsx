@@ -22,14 +22,14 @@ export default function Signup() {
   const [error, setError] = useState('')
   const set = (k: keyof typeof form, v: string | boolean) => setForm((f) => ({ ...f, [k]: v }))
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     try {
       if (!form.terms) throw new Error(L('Please accept the terms and privacy rules.', 'నియమాలు, గోప్యతా విధానం అంగీకరించండి.'))
       if (!form.human) throw new Error(L('Please tick the "I am not a robot" box.', '"నేను రోబోట్ కాదు" బాక్స్ టిక్ చేయండి.'))
       if (form.password !== form.confirm) throw new Error(L('The two passwords do not match.', 'రెండు పాస్‌వర్డ్‌లు సరిపోలడం లేదు.'))
-      register({
+      await register({
         name: form.name,
         phone: form.phone,
         password: form.password,
@@ -105,7 +105,7 @@ export default function Signup() {
           </div>
         </Field>
 
-        <div className="space-y-2.5 rounded-2xl border border-stone-200 bg-white p-4 text-[13px]">
+        <div className="card space-y-2.5 p-4 text-[12.5px]">
           <label className="flex items-start gap-2.5">
             <input type="checkbox" className="mt-0.5 h-4 w-4 accent-leaf-700" checked={form.terms} onChange={(e) => set('terms', e.target.checked)} />
             <span className="text-stone-600">

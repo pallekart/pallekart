@@ -36,7 +36,7 @@ export const VILLAGES: Village[] = [
 ]
 
 export const CATEGORIES: Category[] = [
-  { id: 'fodder', nameEn: 'Green gaddi', nameTe: 'పచ్చి గడ్డి', img: '/crops/gaddi.jpg', noteEn: 'Fresh fodder for cattle', noteTe: 'పశువులకు పచ్చి గడ్డి' },
+  { id: 'fodder', nameEn: 'Green grass', nameTe: 'పచ్చి గడ్డి', img: '/crops/gaddi.jpg', noteEn: 'Fresh fodder for cattle', noteTe: 'పశువులకు పచ్చి గడ్డి' },
   { id: 'grains', nameEn: 'Grains', nameTe: 'ధాన్యాలు', img: '/crops/paddy.jpg', noteEn: 'Paddy, rice, wheat', noteTe: 'వరి, బియ్యం, గోధుమ' },
   { id: 'maize', nameEn: 'Maize & millets', nameTe: 'మొక్కజొన్న & చిరుధాన్యాలు', img: '/crops/maize.jpg', noteEn: 'Maize, bajra, millets', noteTe: 'మొక్కజొన్న, సజ్జ, చిరుధాన్యాలు' },
   { id: 'oilseeds', nameEn: 'Oilseeds', nameTe: 'నూనె గింజలు', img: '/crops/groundnut.jpg', noteEn: 'Groundnut, sesame', noteTe: 'వేరుశెనగ, నువ్వులు' },
@@ -52,12 +52,12 @@ export const CATEGORIES: Category[] = [
 
 export const CROPS: Crop[] = [
   // Green fodder
-  { id: 'gaddi', categoryId: 'fodder', nameEn: 'Green gaddi', nameTe: 'పచ్చి గడ్డి', aliases: ['gaddi', 'grass'], units: ['bundle', 'kg', 'tonne', 'trolley'], priceHint: 80, priceUnit: 'bundle' },
+  { id: 'gaddi', categoryId: 'fodder', nameEn: 'Green grass', nameTe: 'పచ్చి గడ్డి', aliases: ['gaddi', 'grass'], units: ['bundle', 'kg', 'tonne', 'trolley'], priceHint: 80, priceUnit: 'bundle' },
   { id: 'napier', categoryId: 'fodder', nameEn: 'Napier grass', nameTe: 'నేపియర్ గడ్డి', aliases: ['napier'], units: ['bundle', 'kg', 'tonne'], priceHint: 90, priceUnit: 'bundle' },
   { id: 'fodder-maize', categoryId: 'fodder', nameEn: 'Fodder maize', nameTe: 'గడ్డి మొక్కజొన్న', aliases: ['fodder maize'], units: ['bundle', 'kg', 'tonne'], priceHint: 70, priceUnit: 'bundle' },
   { id: 'silage', categoryId: 'fodder', nameEn: 'Silage', nameTe: 'సైలేజ్', aliases: ['silage'], units: ['tonne', 'trolley'], priceHint: 2500, priceUnit: 'tonne' },
-  { id: 'endu-gaddi', categoryId: 'fodder', nameEn: 'Dry gaddi', nameTe: 'ఎండు గడ్డి', aliases: ['endu gaddi', 'dry grass'], units: ['bundle', 'kg', 'tonne', 'trolley'], priceHint: 50, priceUnit: 'bundle' },
-  { id: 'groundnut-gaddi', categoryId: 'fodder', nameEn: 'Groundnut gaddi', nameTe: 'వేరుశెనగ గడ్డి', aliases: ['verusenaga gaddi', 'groundnut haulms'], units: ['bundle', 'tonne'], priceHint: 40, priceUnit: 'bundle' },
+  { id: 'endu-gaddi', categoryId: 'fodder', nameEn: 'Dry grass', nameTe: 'ఎండు గడ్డి', aliases: ['endu gaddi', 'dry grass'], units: ['bundle', 'kg', 'tonne', 'trolley'], priceHint: 50, priceUnit: 'bundle' },
+  { id: 'groundnut-gaddi', categoryId: 'fodder', nameEn: 'Groundnut straw', nameTe: 'వేరుశెనగ గడ్డి', aliases: ['groundnut gaddi', 'verusenaga gaddi', 'groundnut haulms'], units: ['bundle', 'tonne'], priceHint: 40, priceUnit: 'bundle' },
   // Grains
   { id: 'paddy', categoryId: 'grains', nameEn: 'Paddy', nameTe: 'వరి', aliases: ['vari', 'paddy'], units: ['kg', 'quintal', 'tonne', 'bag'], priceHint: 2200, priceUnit: 'quintal' },
   { id: 'rice', categoryId: 'grains', nameEn: 'Rice', nameTe: 'బియ్యం', aliases: ['rice', 'biyyam'], units: ['kg', 'quintal', 'bag'], priceHint: 4800, priceUnit: 'quintal' },

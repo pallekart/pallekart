@@ -21,16 +21,30 @@ if (config.apiKey && config.projectId && config.messagingSenderId && config.appI
 
   messaging.onBackgroundMessage((payload) => {
     const n = payload.notification || {}
+    const link = (payload.data && payload.data.link) || '/'
+    const isNewRequest = /^\/s\/request\//.test(link)
     self.registration.showNotification(n.title || 'Village Agri Connect', {
       body: n.body || '',
       icon: '/icon.svg',
-      data: { link: (payload.data && payload.data.link) || '/' },
+      tag: link,
+      requireInteraction: isNewRequest,
+      vibrate: isNewRequest ? [200, 100, 200] : undefined,
+      actions: isNewRequest
+        ? [
+            { action: 'accept', title: 'Accept' },
+            { action: 'reject', title: 'Reject' },
+          ]
+        : [],
+      data: { link },
     })
   })
 
   self.addEventListener('notificationclick', (event) => {
     event.notification.close()
-    const link = (event.notification.data && event.notification.data.link) || '/'
+    let link = (event.notification.data && event.notification.data.link) || '/'
+    if (event.action === 'accept' || event.action === 'reject') {
+      link += (link.includes('?') ? '&' : '?') + 'quick=' + event.action
+    }
     event.waitUntil(clients.openWindow(link))
   })
 }

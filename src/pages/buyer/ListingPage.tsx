@@ -37,11 +37,11 @@ export default function ListingPage() {
       <ScreenHeader title={state.lang === 'te' ? crop?.nameTe ?? '' : crop?.nameEn ?? ''} subtitle={`${seller?.name} · ${state.lang === 'te' ? village?.nameTe : village?.nameEn}`} back="/b/results" />
 
       <div className="relative">
-        <img src={listing.photos[0]} alt={crop?.nameEn} className="h-60 w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-900/60 to-transparent p-4">
+        <img src={listing.photos[0]} alt={crop?.nameEn} className="h-64 w-full object-cover" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/80 via-stone-900/20 to-transparent p-4 pb-5">
           <div className="flex items-end justify-between">
             <div className="text-white">
-              <p className="text-2xl font-extrabold">
+              <p className="text-[28px] font-extrabold leading-none tracking-[-0.03em]">
                 {money(listing.price)}
                 <span className="text-sm font-medium"> / {unitLabel(listing.unit, state.lang)}</span>
               </p>
@@ -100,7 +100,7 @@ export default function ListingPage() {
 
         <div className="card p-4">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-full bg-leaf-100 text-sm font-bold text-leaf-800">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-leaf-600 to-leaf-800 text-xs font-extrabold text-white shadow-btn">
               {seller?.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}
             </div>
             <div className="min-w-0 flex-1">
@@ -181,7 +181,7 @@ export default function ListingPage() {
         </p>
       </div>
 
-      <div className="sticky bottom-[64px] z-20 border-t border-stone-200 bg-cream/95 p-3 backdrop-blur">
+      <div className="sticky-above-nav sticky z-20 border-t border-stone-200/70 bg-cream/85 p-3 shadow-[0_-12px_30px_-24px_rgba(16,40,24,0.35)] backdrop-blur-xl">
         {own ? (
           <Note tone="amber">{L('This is your listing.', 'ఇది మీ లిస్టింగ్.')}</Note>
         ) : (

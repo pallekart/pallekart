@@ -1,6 +1,8 @@
 // Supabase Edge Function: send an FCM push for a new row in public.notifications.
 // Deploy: supabase functions deploy send-push --no-verify-jwt
-// Secret: supabase secrets set FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+// Secrets: supabase secrets set FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+//          supabase secrets set PUSH_WEBHOOK_SECRET="your-long-random-secret"
+// The webhook must send the same value in the x-webhook-secret header.
 // Then add a Database Webhook on notifications INSERT that calls this function.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -71,14 +73,31 @@ async function accessToken(sa: ServiceAccount) {
 
 Deno.serve(async (req) => {
   try {
+    const secret = Deno.env.get('PUSH_WEBHOOK_SECRET')
+    if (!secret) return new Response('PUSH_WEBHOOK_SECRET is not set', { status: 500 })
+    if (req.headers.get('x-webhook-secret') !== secret) {
+      return new Response('Unauthorized', { status: 401 })
+    }
     const payload = await req.json()
     // Database webhook sends { type: 'INSERT', record: {...} }.
     const row = (payload.record ?? payload) as NotificationRow
     if (!row?.user_id) return new Response('No notification row', { status: 400 })
 
-    const saRaw = Deno.env.get('FCM_SERVICE_ACCOUNT')
-    if (!saRaw) return new Response('FCM_SERVICE_ACCOUNT is not set', { status: 500 })
-    const sa = JSON.parse(saRaw) as ServiceAccount
+    // Base64 avoids shell quote problems with the multi-line JSON key. Raw JSON still works.
+    let saRaw = Deno.env.get('FCM_SERVICE_ACCOUNT_BASE64')
+    if (saRaw) {
+      saRaw = atob(saRaw.replace(/\s+/g, ''))
+    } else {
+      saRaw = Deno.env.get('FCM_SERVICE_ACCOUNT')
+    }
+    if (!saRaw) return new Response('FCM_SERVICE_ACCOUNT_BASE64 is not set', { status: 500 })
+    saRaw = saRaw.replace(/^\uFEFF/, '')
+    let sa: ServiceAccount
+    try {
+      sa = JSON.parse(saRaw) as ServiceAccount
+    } catch {
+      return new Response('FCM service account secret is not valid JSON', { status: 500 })
+    }
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
@@ -94,6 +113,7 @@ Deno.serve(async (req) => {
     const bearer = await accessToken(sa)
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`
 
+    let sent = 0
     for (const t of tokens) {
       const res = await fetch(url, {
         method: 'POST',
@@ -102,15 +122,25 @@ Deno.serve(async (req) => {
           message: {
             token: t.token,
             notification: { title: row.title_en, body: row.body_en },
-            data: { link: row.link || '/', titleTe: row.title_te, bodyTe: row.body_te },
-            webpush: { fcm_options: { link: row.link || '/' } },
+            data: {
+              link: row.link || '/',
+              titleTe: row.title_te,
+              bodyTe: row.body_te,
+              kind: (row as NotificationRow & { kind?: string }).kind || 'GENERAL',
+            },
+            webpush: {
+              fcm_options: { link: row.link || '/' },
+              notification: { icon: '/icon.svg' },
+            },
           },
         }),
       })
       if (!res.ok) console.error('FCM send failed', await res.text())
+      else sent += 1
     }
+    console.log('push sent', sent, 'of', tokens.length)
 
-    return new Response(JSON.stringify({ sent: tokens.length }), {
+    return new Response(JSON.stringify({ sent, total: tokens.length }), {
       headers: { 'Content-Type': 'application/json' },
     })
   } catch (err) {

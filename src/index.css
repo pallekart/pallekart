@@ -7,12 +7,27 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#e7ecdf] text-stone-900 antialiased;
+    @apply bg-[#e9eee7] text-stone-900 antialiased;
+    background-image:
+      radial-gradient(1000px 520px at 12% -10%, rgba(134, 214, 166, 0.35), transparent 60%),
+      radial-gradient(900px 520px at 95% 5%, rgba(250, 214, 137, 0.22), transparent 55%);
+    background-attachment: fixed;
+    font-feature-settings: 'ss01' 1, 'cv11' 1;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
   ::selection {
-    @apply bg-leaf-200;
+    @apply bg-leaf-200 text-leaf-950;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -20,57 +35,137 @@
   .app-shell {
     @apply relative mx-auto flex min-h-screen w-full max-w-md flex-col bg-cream shadow-2xl;
     min-height: 100dvh;
+    background-image:
+      radial-gradient(520px 260px at 110% -4%, rgba(134, 214, 166, 0.22), transparent 70%),
+      linear-gradient(180deg, #f9faf5 0%, #f5f6f0 55%, #f3f5ee 100%);
     /* Keep content below the notch when the app runs from the iPhone home screen. */
     padding-top: env(safe-area-inset-top);
   }
+  @media (min-width: 640px) {
+    .app-shell {
+      @apply my-4 min-h-[calc(100dvh-2rem)] rounded-[2.5rem] border border-white/70 ring-1 ring-stone-900/5;
+      box-shadow:
+        0 40px 90px -40px rgba(18, 63, 41, 0.45),
+        0 2px 6px rgba(18, 63, 41, 0.08);
+      min-height: calc(100dvh - 2rem);
+    }
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-leaf-700 px-5 py-3.5 text-[15px] font-semibold text-white shadow-sm transition hover:bg-leaf-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500 disabled:shadow-none;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-br from-leaf-600 via-leaf-700 to-leaf-800 px-5 py-3.5 text-[15px] font-bold tracking-[-0.01em] text-white shadow-btn ring-1 ring-inset ring-white/15 transition duration-200 hover:from-leaf-500 hover:to-leaf-700 active:scale-[0.985] disabled:cursor-not-allowed disabled:from-stone-300 disabled:to-stone-300 disabled:text-stone-500 disabled:shadow-none disabled:ring-0;
   }
   .btn-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-leaf-100 px-4 py-3 text-[15px] font-semibold text-leaf-800 transition hover:bg-leaf-200 active:scale-[0.99];
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-leaf-200/80 bg-gradient-to-b from-leaf-50 to-leaf-100/70 px-4 py-3 text-[15px] font-bold tracking-[-0.01em] text-leaf-800 shadow-[0_1px_2px_rgba(16,40,24,0.05)] transition duration-200 hover:from-leaf-100 hover:to-leaf-200/70 active:scale-[0.985] disabled:opacity-60;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3 text-[15px] font-semibold text-stone-700 transition hover:bg-stone-50 active:scale-[0.99];
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-4 py-3 text-[15px] font-bold tracking-[-0.01em] text-stone-700 shadow-[0_1px_2px_rgba(16,40,24,0.05)] transition duration-200 hover:border-stone-300 hover:bg-stone-50 active:scale-[0.985];
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-[15px] font-semibold text-red-700 transition hover:bg-red-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-red-200/80 bg-gradient-to-b from-red-50 to-rose-50 px-4 py-3 text-[15px] font-bold tracking-[-0.01em] text-red-700 shadow-[0_1px_2px_rgba(16,40,24,0.04)] transition duration-200 hover:from-red-100 hover:to-rose-100 active:scale-[0.985];
   }
+
   .card {
-    @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(28,25,23,0.05)];
+    @apply rounded-3xl border border-stone-200/70 bg-white shadow-card;
   }
+  .card-flat {
+    @apply rounded-2xl border border-stone-200/70 bg-white;
+  }
+  .icon-tile {
+    @apply grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-leaf-50 to-leaf-100 text-leaf-700 ring-1 ring-inset ring-leaf-200/60;
+  }
+  .icon-tile-dark {
+    @apply grid shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-leaf-600 to-leaf-800 text-white shadow-btn ring-1 ring-inset ring-white/15;
+  }
+
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-stone-200/90 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 shadow-[0_1px_2px_rgba(16,40,24,0.04)] transition hover:border-stone-300 hover:bg-stone-50;
   }
   .chip-active {
     @apply border-leaf-700 bg-leaf-700 text-white;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-stone-600;
+    @apply mb-1.5 block text-[13px] font-semibold text-stone-600;
   }
   /* 16px stops iPhone Safari from zooming in when a field gets focus. */
   .input {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-leaf-600 focus:ring-2 focus:ring-leaf-100;
+    @apply w-full rounded-2xl border border-stone-200 bg-stone-50/70 px-3.5 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-leaf-500 focus:bg-white focus:ring-4 focus:ring-leaf-100/80;
+  }
+  /* Premium native dropdown styling, consistent with .input. */
+  select.input {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2357534e' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+    background-size: 1rem;
   }
   .section-title {
-    @apply text-[17px] font-bold tracking-tight text-stone-900;
+    @apply text-[18px] font-extrabold tracking-[-0.025em] text-stone-900;
   }
   .muted {
     @apply text-stone-500;
   }
   .fade-up {
-    animation: fadeUp 0.3s ease both;
+    animation: fadeUp 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .sheet-in {
+    animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .glass {
+    @apply border border-white/60 bg-white/80 backdrop-blur-xl;
+  }
+  .glass-header {
+    @apply sticky top-[env(safe-area-inset-top)] z-20 flex items-center gap-3 border-b border-stone-200/60 bg-cream/80 px-4 py-3 backdrop-blur-xl;
+  }
+  .nav-dock {
+    @apply rounded-[26px] border border-white/70 bg-white/90 shadow-nav backdrop-blur-xl;
+  }
+  .pressable {
+    @apply transition active:scale-[0.97];
+  }
+  /* Bottom action bars sit exactly above the floating nav dock. */
+  .sticky-above-nav {
+    bottom: calc(80px + max(env(safe-area-inset-bottom, 0px), 10px));
   }
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes softPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.soft-ping {
+  animation: softPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -79,4 +174,9 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Small helper text stays readable on white and cream surfaces. */
+.text-stone-400 {
+  color: #78716c;
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Clock, Phone, Timer } from 'lucide-react'
+import { CheckCircle2, Clock, Phone, Timer, XCircle } from 'lucide-react'
 import { VILLAGE_BY_ID, unitLabel } from '../../lib/data'
 import { useApp, useL } from '../../lib/store'
 import { AppFrame } from '../../components/AppFrame'
@@ -9,7 +9,7 @@ import { countdown, money, shortDate } from '../../lib/format'
 
 export default function RequestPage() {
   const { id } = useParams()
-  const { state, user, findCrop, cancelRequest, acceptRequest, acceptCounter, confirmRequest } = useApp()
+  const { state, findCrop, cancelRequest, acceptCounter, confirmRequest } = useApp()
   const L = useL()
   const nav = useNavigate()
   const [error, setError] = useState('')
@@ -28,12 +28,12 @@ export default function RequestPage() {
   const seller = state.users.find((u) => u.id === req.sellerId)
   const village = VILLAGE_BY_ID[req.villageId]
   const listing = state.listings.find((l) => l.id === req.listingId)
-  const isBuyer = req.buyerId === user?.id
   const total = req.price * req.qty + req.deliveryFee
 
-  function confirm() {
+  async function confirm() {
+    setError('')
     try {
-      const orderId = confirmRequest(req!.id)
+      const orderId = await confirmRequest(req!.id)
       nav(`/b/order/${orderId}`, { replace: true })
     } catch (err) {
       setError((err as Error).message)
@@ -80,26 +80,6 @@ export default function RequestPage() {
               </div>
             </div>
 
-            <Note tone="sky">
-              {L(
-                'Demo tip: tap "Simulate seller accept" to see the next step. In the pilot, switch to the Seller account (9800000021) or wait for the farmer.',
-                'డెమో చిట్కా: తర్వాతి దశ చూడటానికి "విక్రేత ఒప్పుకున్నట్టు చూపించు" నొక్కండి. పైలట్‌లో విక్రేత ఖాతాకు (9800000021) మారండి లేదా రైతు కోసం వేచి ఉండండి.',
-              )}
-            </Note>
-            {isBuyer && (
-              <Btn
-                variant="soft"
-                onClick={() => {
-                  try {
-                    acceptRequest(req.id)
-                  } catch (err) {
-                    setError((err as Error).message)
-                  }
-                }}
-              >
-                {L('Simulate seller accept (demo)', 'విక్రేత ఒప్పుకున్నట్టు చూపించు (డెమో)')}
-              </Btn>
-            )}
             <Btn variant="ghost" onClick={() => { cancelRequest(req.id); nav('/b') }}>
               {L('Cancel request', 'రిక్వెస్ట్ రద్దు చేయండి')}
             </Btn>
@@ -152,7 +132,9 @@ export default function RequestPage() {
 
         {['REJECTED', 'CANCELLED', 'EXPIRED'].includes(req.status) && (
           <div className="card p-6 text-center">
-            <p className="text-3xl">{req.status === 'REJECTED' ? '🙏' : req.status === 'EXPIRED' ? '⏳' : '✕'}</p>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 text-stone-500">
+              {req.status === 'REJECTED' ? <XCircle size={24} /> : req.status === 'EXPIRED' ? <Clock size={24} /> : <XCircle size={24} />}
+            </div>
             <p className="mt-2 font-semibold">
               {req.status === 'REJECTED'
                 ? L('Seller cannot supply this now', 'విక్రేత ఇప్పుడు ఇవ్వలేరు')
@@ -171,7 +153,9 @@ export default function RequestPage() {
 
         {req.status === 'CONFIRMED' && (
           <div className="card p-6 text-center">
-            <p className="text-3xl">✅</p>
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-leaf-50 text-leaf-700">
+              <CheckCircle2 size={24} />
+            </div>
             <p className="mt-2 font-semibold">{L('Order confirmed', 'ఆర్డర్ ఖరారు')}</p>
             <Btn className="mt-4" to={`/b/orders`}>{L('See my orders', 'నా ఆర్డర్లు')}</Btn>
           </div>

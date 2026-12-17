@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CalendarDays, Minus, Plus } from 'lucide-react'
+import { CalendarDays, Leaf, Minus, Plus } from 'lucide-react'
 import { UNIT_LABEL, unitLabel } from '../../lib/data'
 import { useApp, useL } from '../../lib/store'
 import { AppFrame } from '../../components/AppFrame'
@@ -33,21 +33,23 @@ export default function QuantityPage() {
       <ScreenHeader title={L('How much?', 'ఎంత కావాలి?')} subtitle={cat} back={`/b/category/${crop.categoryId}`} />
       <div className="flex flex-1 flex-col px-5 py-5">
         <div className="flex items-center gap-3">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-leaf-100 text-2xl">🌾</div>
+          <div className="icon-tile-dark h-14 w-14">
+            <Leaf size={24} strokeWidth={2.1} />
+          </div>
           <div>
-            <p className="text-lg font-bold">{state.lang === 'te' ? crop.nameTe : crop.nameEn}</p>
-            <p className="text-sm text-stone-500">
+            <p className="text-[20px] font-extrabold tracking-[-0.025em]">{state.lang === 'te' ? crop.nameTe : crop.nameEn}</p>
+            <p className="text-[12px] font-medium text-stone-500">
               {L('Typical price', 'సాధారణ ధర')} {new Intl.NumberFormat('en-IN').format(crop.priceHint)} / {unitLabel(crop.priceUnit, state.lang)}
             </p>
           </div>
         </div>
 
-        <div className="mt-8 rounded-3xl border border-stone-200 bg-white px-4 py-6">
-          <p className="text-center text-sm text-stone-500">{L('Quantity', 'పరిమాణం')}</p>
+        <div className="mt-7 rounded-3xl border border-stone-200/70 bg-white px-4 py-6 shadow-card">
+          <p className="text-center text-[11px] font-bold uppercase tracking-[0.1em] text-stone-400">{L('Quantity', 'పరిమాణం')}</p>
           <div className="mt-3 flex items-center justify-center gap-6">
             <button
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="grid h-12 w-12 place-items-center rounded-full border border-stone-200 bg-cream text-stone-700 active:scale-95"
+              className="grid h-12 w-12 place-items-center rounded-2xl border border-stone-200 bg-stone-50 text-stone-700 shadow-sm transition hover:bg-white active:scale-95"
               aria-label="Less"
             >
               <Minus size={20} />
@@ -58,7 +60,7 @@ export default function QuantityPage() {
             </div>
             <button
               onClick={() => setQty((q) => q + 1)}
-              className="grid h-12 w-12 place-items-center rounded-full border border-leaf-200 bg-leaf-50 text-leaf-800 active:scale-95"
+              className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-leaf-600 to-leaf-800 text-white shadow-btn transition active:scale-95"
               aria-label="More"
             >
               <Plus size={20} />

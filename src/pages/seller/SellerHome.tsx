@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlarmClock, ArrowRight, Layers, Package, Plus, RefreshCw, ShoppingBag } from 'lucide-react'
-import { VILLAGE_BY_ID, unitLabel, villageLabel } from '../../lib/data'
+import { AlarmClock, ArrowRight, Layers, MapPin, Package, Plus, RefreshCw, ShoppingBag } from 'lucide-react'
+import { VILLAGE_BY_ID, unitLabel, villageLabel, villageName } from '../../lib/data'
 import { freeQty, useApp, useL } from '../../lib/store'
 import { AppFrame } from '../../components/AppFrame'
 import { Btn, Empty, Note, StatusPill, cx } from '../../components/ui'
 import { money, timeAgo } from '../../lib/format'
+import { distanceKm } from '../../lib/listing'
 
 type Tab = 'requests' | 'listings' | 'orders'
 
@@ -26,18 +27,18 @@ export default function SellerHome() {
 
   return (
     <AppFrame>
-      <div className="px-4 pt-4">
+      <div className="px-4 pt-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-stone-400">{L('Selling as', 'అమ్ముతున్నారు')}</p>
-            <h1 className="text-xl font-extrabold leading-tight">{user.name}</h1>
-            <p className="text-xs text-stone-500">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">{L('Selling as', 'అమ్ముతున్నారు')}</p>
+            <h1 className="mt-0.5 text-[26px] font-extrabold leading-tight tracking-[-0.03em]">{user.name}</h1>
+            <p className="mt-0.5 text-[11.5px] font-medium leading-snug text-stone-500">
               {villageLabel(village, state.lang)} · {user.sellerStatus === 'VERIFIED' ? L('Verified farmer', 'ధృవీకరించిన రైతు') : L('Verification pending', 'ధృవీకరణ పెండింగ్')}
             </p>
           </div>
           {user.roles.includes('BUYER') && (
-            <button onClick={() => { switchRole('BUYER'); nav('/b') }} className="chip text-xs">
-              <ShoppingBag size={14} /> {L('Buying', 'కొనడం')}
+            <button onClick={() => { switchRole('BUYER'); nav('/b') }} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-leaf-200/80 bg-gradient-to-b from-leaf-50 to-leaf-100 px-3 py-2 text-[11px] font-bold text-leaf-800 shadow-sm transition active:scale-95">
+              <ShoppingBag size={13} /> {L('Buying', 'కొనడం')}
             </button>
           )}
         </div>
@@ -55,13 +56,13 @@ export default function SellerHome() {
           </div>
         )}
 
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-4 grid grid-cols-3 gap-2.5">
           <Stat icon={<AlarmClock size={15} />} value={requests.length} label={L('Requests', 'రిక్వెస్ట్‌లు')} tone={requests.length > 0} />
           <Stat icon={<Layers size={15} />} value={listings.filter((l) => l.status === 'ACTIVE').length} label={L('Live crops', 'లైవ్ పంటలు')} />
           <Stat icon={<Package size={15} />} value={completed} label={L('Sold', 'అమ్మినవి')} />
         </div>
 
-        <div className="mt-4 flex gap-1 rounded-xl bg-stone-100 p-1">
+        <div className="mt-4 flex gap-1 rounded-2xl border border-stone-200/60 bg-stone-100/70 p-1">
           {([
             ['requests', L('Requests', 'రిక్వెస్ట్')],
             ['listings', L('My crops', 'నా పంటలు')],
@@ -70,34 +71,41 @@ export default function SellerHome() {
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={cx('flex-1 rounded-lg py-2 text-xs font-semibold transition', tab === key ? 'bg-white text-leaf-800 shadow-sm' : 'text-stone-500')}
+              className={cx('flex-1 rounded-xl py-2 text-[11.5px] font-bold transition', tab === key ? 'bg-white text-leaf-800 shadow-[0_1px_2px_rgba(16,40,24,0.08),0_6px_14px_-10px_rgba(16,40,24,0.35)]' : 'text-stone-500')}
             >
               {label}
             </button>
           ))}
         </div>
 
-        <div className="mt-3 space-y-2.5 pb-4">
+        <div className="mt-3.5 space-y-3 pb-4">
           {tab === 'requests' && (
             <>
               {requests.map((r) => {
                 const crop = findCrop(r.cropId)
                 const buyer = state.users.find((u) => u.id === r.buyerId)
+                const reqListing = state.listings.find((l) => l.id === r.listingId)
+                const km = distanceKm(reqListing?.villageId ?? user.villageId, r.villageId)
+                const buyerVillage = VILLAGE_BY_ID[r.villageId]
                 return (
-                  <Link key={r.id} to={`/s/request/${r.id}`} className="card block p-3.5">
+                  <Link key={r.id} to={`/s/request/${r.id}`} className="card block p-4 transition duration-200 hover:border-leaf-300 hover:shadow-lift">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold">{state.lang === 'te' ? crop?.nameTe : crop?.nameEn}</p>
-                        <p className="text-xs text-stone-500">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-extrabold tracking-[-0.015em]">{state.lang === 'te' ? crop?.nameTe : crop?.nameEn}</p>
+                        <p className="mt-0.5 text-[11.5px] font-medium text-stone-500">
                           {r.qty} {unitLabel(r.unit, state.lang)} · {buyer?.name}
+                        </p>
+                        <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-bold text-sky-800 ring-1 ring-inset ring-sky-100">
+                          <MapPin size={11} /> {villageName(buyerVillage, state.lang)} ·{' '}
+                          {km === 0 ? L('same village', 'మీ ఊరే') : `${km} km`}
                         </p>
                       </div>
                       <StatusPill status={r.status} />
                     </div>
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] text-stone-500">
-                      <span>{r.mode === 'PICKUP' ? L('Buyer collects', 'కొనుగోలుదారు తీసుకుంటారు') : L('You deliver', 'మీరు డెలివరీ')}</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-leaf-800">
-                        {L('Open', 'తెరవండి')} <ArrowRight size={12} />
+                    <div className="mt-3 flex items-center justify-between border-t border-dashed border-stone-200/80 pt-2.5 text-[11px] text-stone-500">
+                      <span className="font-medium">{r.mode === 'PICKUP' ? L('Buyer collects', 'కొనుగోలుదారు తీసుకుంటారు') : L('You deliver', 'మీరు డెలివరీ')}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-2.5 py-1 font-bold text-leaf-800">
+                        {L('Open', 'తెరవండి')} <ArrowRight size={11} />
                       </span>
                     </div>
                   </Link>
@@ -118,7 +126,7 @@ export default function SellerHome() {
               {listings.map((l) => {
                 const crop = findCrop(l.cropId)
                 return (
-                  <div key={l.id} className="card p-3">
+                  <div key={l.id} className="card p-3.5">
                     <div className="flex gap-3">
                       <img src={l.photos[0]} alt="" className="h-16 w-16 rounded-xl object-cover" />
                       <div className="min-w-0 flex-1">
@@ -181,10 +189,10 @@ export default function SellerHome() {
 
 function Stat({ icon, value, label, tone }: { icon: React.ReactNode; value: number; label: string; tone?: boolean }) {
   return (
-    <div className={cx('rounded-xl border p-2.5', tone ? 'border-amber-200 bg-amber-50' : 'border-stone-200 bg-white')}>
-      <span className={cx('inline-flex items-center gap-1 text-xs', tone ? 'text-amber-700' : 'text-stone-400')}>{icon}</span>
-      <p className="mt-0.5 text-lg font-extrabold leading-none">{value}</p>
-      <p className="text-[10px] leading-tight text-stone-500">{label}</p>
+    <div className={cx('rounded-2xl border p-3 shadow-card', tone ? 'border-amber-200/80 bg-gradient-to-br from-amber-50 to-orange-50/70' : 'border-stone-200/70 bg-white')}>
+      <span className={cx('grid h-7 w-7 place-items-center rounded-xl', tone ? 'bg-amber-100 text-amber-700' : 'bg-leaf-50 text-leaf-700')}>{icon}</span>
+      <p className="mt-1.5 text-[20px] font-extrabold leading-none tracking-[-0.03em]">{value}</p>
+      <p className="mt-0.5 text-[10px] font-semibold leading-tight text-stone-500">{label}</p>
     </div>
   )
 }

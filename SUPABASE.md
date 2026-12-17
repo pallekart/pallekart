@@ -15,9 +15,34 @@ ready for Supabase. Follow these steps in order.
 2. Click **New query**.
 3. Copy all of `supabase/schema.sql` into the editor.
 4. Click **Run**. You should see "Success. No rows returned".
-5. Open `supabase/queries.sql` and run query 1 to test.
+5. Open a new query, copy all of `supabase/seed.sql`, and click **Run**.
+   This adds the demo villages, categories, crops, users and lots.
+6. Open a new query, copy all of `supabase/seed_auth.sql`, and click **Run**.
+   This creates the demo login accounts (password `demo1234`).
+7. Open **Authentication -> Providers -> Email** and turn **OFF**
+   "Confirm email". New users must log in right after signup.
+8. Open `supabase/queries.sql` in the SQL Editor and click **Run**
+   to test the full order flow.
 
-The schema file is safe to run again.
+The schema and seed files are safe to run again.
+
+### Check the setup
+
+Run `supabase/check.sql` in the SQL Editor. After a good setup you see:
+`anon_reads_villages = true`, `demo_auth_users = 5`, `linked_users = 5`,
+`listings = 26`.
+
+### If SQL Editor shows an error
+
+1. Select all text in the editor (Ctrl+A), then click **Run**.
+2. Look below the editor in the **Results** panel. A failed query shows a red
+   box: "Failed to run sql query: ERROR: ...". Send that full text.
+3. Click the clock icon (**Query history**) to see old runs and their errors.
+4. Copy the files again from `supabase/`, in this order: `schema.sql`,
+   `seed.sql`, `seed_auth.sql`. Wait for "Success. No rows returned" each time.
+
+Phone login uses `<phone>@pallekart.local` as the Supabase Auth email.
+Users only see this internal email, not the app.
 
 ## 3. Get the two keys
 

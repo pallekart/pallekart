@@ -55,6 +55,7 @@ Alerts work in two layers:
    ```bash
    supabase functions deploy send-push --no-verify-jwt
    supabase secrets set FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+   supabase secrets set PUSH_WEBHOOK_SECRET="make-a-long-random-secret"
    ```
 
 8. Connect the table to the function. In the Supabase dashboard open
@@ -63,6 +64,7 @@ Alerts work in two layers:
    - Events: `INSERT`
    - Type: Supabase Edge Function
    - Function: `send-push`
+   - HTTP header: `x-webhook-secret` = the same value as `PUSH_WEBHOOK_SECRET`
 
 Now a new row in `notifications` sends a push to every token of that user.
 
@@ -71,5 +73,9 @@ Now a new row in `notifications` sends a push to every token of that user.
 - HTTPS (or localhost) is needed for service workers and notifications.
 - iPhone Safari needs the app added to the home screen before it accepts
   notifications.
-- The app keeps the alert list in local storage until Supabase auth is wired.
+- In-app alerts arrive live with Supabase Realtime while the app is open.
+- A new buyer request opens a full-screen Accept/Reject card for the seller in the open app.
+- On Android Chrome, a push for a new request has Accept/Reject buttons. A tap opens the request page and asks for confirmation before accept or reject. On iPhone, tap the alert to open the page.
+- Daily alerts run at 08:00 IST with pg_cron (`enqueue_daily_alerts`). Rerun `schema.sql` to install it.
+- Read and click times are saved (`read_at`, `clicked_at`). Admin sees the reader report in Admin > Alerts.
 - The sender function is not tested against a live Firebase project here.

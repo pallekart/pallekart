@@ -19,11 +19,11 @@ export default function MyOrders() {
           const seller = state.users.find((u) => u.id === o.sellerId)
           const listing = state.listings.find((l) => l.id === o.listingId)
           return (
-            <Link key={o.id} to={`/b/order/${o.id}`} className="card flex gap-3 p-3">
-              <img src={listing?.photos[0] ?? '/crops/gaddi.jpg'} alt="" className="h-16 w-16 rounded-xl object-cover" />
+            <Link key={o.id} to={`/b/order/${o.id}`} className="card flex gap-3.5 p-3 transition hover:border-leaf-300 hover:shadow-lift">
+              <img src={listing?.photos[0] ?? '/crops/gaddi.jpg'} alt="" className="h-[68px] w-[68px] rounded-2xl object-cover ring-1 ring-black/5" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="truncate text-sm font-semibold">{state.lang === 'te' ? crop?.nameTe : crop?.nameEn}</p>
+                  <p className="truncate text-[14px] font-extrabold tracking-[-0.015em]">{state.lang === 'te' ? crop?.nameTe : crop?.nameEn}</p>
                   <StatusPill status={o.status} />
                 </div>
                 <p className="mt-0.5 text-xs text-stone-500">

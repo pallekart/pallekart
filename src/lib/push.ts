@@ -52,10 +52,50 @@ const importEsm = (url: string): Promise<Record<string, any>> =>
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1'
 
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('timeout')), ms)
+    p.then(
+      (v) => {
+        window.clearTimeout(timer)
+        resolve(v)
+      },
+      (e) => {
+        window.clearTimeout(timer)
+        reject(e)
+      },
+    )
+  })
+}
+
 /**
  * Ask for notification permission and, when Firebase keys exist, get the
  * FCM device token. Call this from a button click.
  */
+async function getFcmToken(reg: ServiceWorkerRegistration): Promise<{ appMod: Record<string, any>; msgMod: Record<string, any>; messaging: any; token: string }> {
+  const [appMod, msgMod] = await Promise.all([importEsm(`${SDK}/firebase-app.js`), importEsm(`${SDK}/firebase-messaging.js`)])
+  const existing = appMod.getApps?.() ?? []
+  const app = existing.length > 0 ? appMod.getApp() : appMod.initializeApp(config)
+  const messaging = msgMod.getMessaging(app)
+  const token = (await msgMod.getToken(messaging, { vapidKey, serviceWorkerRegistration: reg })) as string
+  return { appMod, msgMod, messaging, token }
+}
+
+/** Get a fresh FCM token without asking permission again. Used when the app opens. */
+export async function refreshPushToken(): Promise<string | null> {
+  if (!pushConfigured || permissionState() !== 'GRANTED' || !('serviceWorker' in navigator)) return null
+  try {
+    const params = new URLSearchParams(config as Record<string, string>)
+    const reg = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${params.toString()}`, {
+      scope: '/firebase-cloud-messaging-push-scope',
+    })
+    const { token } = await getFcmToken(reg)
+    return token || null
+  } catch {
+    return null
+  }
+}
+
 export async function enablePush(): Promise<EnableResult> {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return { ok: false, permission: 'UNSUPPORTED', serverPush: false, message: 'This browser has no notification support.' }
@@ -64,14 +104,10 @@ export async function enablePush(): Promise<EnableResult> {
   let asked = Notification.permission
   if (asked === 'default') {
     try {
-      asked = await Notification.requestPermission()
+      // Some browsers keep this promise pending when the site is blocked.
+      asked = await withTimeout(Promise.resolve(Notification.requestPermission()), 12000)
     } catch {
-      return {
-        ok: false,
-        permission: 'DEFAULT',
-        serverPush: false,
-        message: 'This browser did not answer the alert request. Try again from a normal tab.',
-      }
+      asked = Notification.permission
     }
   }
   if (asked !== 'granted') {
@@ -79,7 +115,10 @@ export async function enablePush(): Promise<EnableResult> {
       ok: false,
       permission: asked === 'denied' ? 'DENIED' : 'DEFAULT',
       serverPush: false,
-      message: 'Alerts are off. Allow notifications in the browser settings.',
+      message:
+        asked === 'denied'
+          ? 'Alerts are blocked in this browser. Open the lock icon near the address bar, set Notifications to Allow, then try again.'
+          : 'This browser did not answer the alert request. Open the lock icon near the address bar, allow Notifications, then try again.',
     }
   }
 
@@ -95,13 +134,15 @@ export async function enablePush(): Promise<EnableResult> {
   try {
     if (!('serviceWorker' in navigator)) throw new Error('no service worker')
     const params = new URLSearchParams(config as Record<string, string>)
-    const reg = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${params.toString()}`, {
-      scope: '/firebase-cloud-messaging-push-scope',
-    })
-    const [appMod, msgMod] = await Promise.all([importEsm(`${SDK}/firebase-app.js`), importEsm(`${SDK}/firebase-messaging.js`)])
-    const app = appMod.initializeApp(config)
-    const messaging = msgMod.getMessaging(app)
-    const token = (await msgMod.getToken(messaging, { vapidKey, serviceWorkerRegistration: reg })) as string
+    const { msgMod, messaging, token } = await withTimeout(
+      (async () => {
+        const reg = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${params.toString()}`, {
+          scope: '/firebase-cloud-messaging-push-scope',
+        })
+        return getFcmToken(reg)
+      })(),
+      15000,
+    )
     msgMod.onMessage(messaging, (payload: { notification?: { title?: string; body?: string } }) => {
       const n = payload.notification
       if (!n?.title) return
@@ -119,7 +160,8 @@ export async function enablePush(): Promise<EnableResult> {
       ok: true,
       permission: 'GRANTED',
       serverPush: false,
-      message: 'Phone alerts are on for this browser. The server push setup is not complete. See NOTIFICATIONS.md.',
+      message:
+        'Browser allowed alerts, but the server push token did not finish. Check internet and tap Allow alerts again. In-app alerts and sound still work.',
     }
   }
 }
